@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#143d2b">
+<title>Sign in | Anna's Farm</title>
+<link rel="stylesheet" href="/portal.css?v=5">
+<script src="/portal.js?v=6" defer></script>
+</head>
+<body>
+<main class="layout">
+  <aside class="brand-panel" aria-label="Anna's Farm">
+    <a class="brand" href="/" aria-label="Anna's Farm home">
+      <span class="brand-mark" aria-hidden="true">✳</span>
+      <span>ANNA'S <strong>FARM</strong></span>
+    </a>
+    <div class="brand-content">
+      <p class="eyebrow">FRESH PRODUCE · WHOLESALE</p>
+      <h1>From the farm<br>to your kitchen.</h1>
+      <p>One place for farmers, hotels and our operations team to work together.</p>
+      <div class="brand-rule"></div>
+      <ul class="role-summary">
+        <li><span class="summary-number">01</span><div><strong>Farmer</strong><span>List your fresh produce and track its review.</span></div></li>
+        <li><span class="summary-number">02</span><div><strong>Hotel / Vendor</strong><span>Shop wholesale, place orders and track deliveries.</span></div></li>
+        <li><span class="summary-number">03</span><div><strong>Admin</strong><span>Manage listings, customers, orders and payments.</span></div></li>
+      </ul>
+    </div>
+    <a class="catalog-link" href="/vendor/#home">Browse our vegetable catalog <span aria-hidden="true">↗</span></a>
+  </aside>
+  <section class="main-panel" aria-labelledby="form-title">
+    <div class="form-wrap">
+      <header class="form-header">
+        <span class="portal-tag"><span></span> Anna's Farm portal</span>
+        <h2 id="form-title">Welcome back</h2>
+        <p id="form-subtitle">Select your account type to sign in.</p>
+      </header>
+      <fieldset class="role-picker">
+        <legend>Choose your role</legend>
+        <label class="role-option" data-role="farmer">
+          <input type="radio" name="role" value="farmer">
+          <span class="role-icon" aria-hidden="true">🌱</span>
+          <span class="role-title">Farmer</span>
+          <span class="role-caption">Sell produce</span>
+        </label>
+        <label class="role-option" data-role="vendor">
+          <input type="radio" name="role" value="vendor" checked>
+          <span class="role-icon" aria-hidden="true">▤</span>
+          <span class="role-title">Hotel / Vendor</span>
+          <span class="role-caption">Buy produce</span>
+        </label>
+        <label class="role-option" data-role="admin">
+          <input type="radio" name="role" value="admin">
+          <span class="role-icon" aria-hidden="true">◇</span>
+          <span class="role-title">Supplier Admin</span>
+          <span class="role-caption">Manage your farm</span>
+        </label>
+      </fieldset>
+      <div class="role-note" id="role-note">Order vegetables for your hotel, restaurant or shop.</div>
+      <div class="field" id="farm-field"><label for="farm-code">Supplier / Farm Code</label><input id="farm-code" list="farm-options" placeholder="Search by farm name or code" autocomplete="off" required><datalist id="farm-options"></datalist><small id="farm-info" style="color:var(--muted)">Choose a supplier to continue.</small></div>
+      <form id="login-form" novalidate>
+        <div class="field"><label for="identifier" id="identifier-label">Mobile number</label><input id="identifier" name="identifier" type="tel" placeholder="Enter your mobile number" autocomplete="username" required></div>
+        <div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required><button type="button" id="toggle-password" aria-label="Show password">Show</button></div></div>
+        <div id="login-message" role="status" aria-live="polite" class="message" hidden></div>
+        <button class="primary" id="login-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+      </form>
+      <form id="register-form" hidden novalidate>
+        <div id="supplier-fields" hidden>
+          <div class="field"><label for="supplier-farm">Farm / business name</label><input id="supplier-farm" name="farm_name" placeholder="Your farm name" required></div>
+          <div class="field"><label for="supplier-email">Email address</label><input id="supplier-email" name="supplier_email" type="email" required></div>
+          <div class="field"><label for="supplier-city">City / village</label><input id="supplier-city" name="supplier_city" required></div>
+        </div>
+        <div class="field"><label for="reg-name">Full name</label><input id="reg-name" name="name" autocomplete="name" required placeholder="Your full name"></div>
+        <div class="field" id="reg-mobile-field"><label for="reg-mobile">Mobile number</label><input id="reg-mobile" name="mobile" type="tel" autocomplete="tel" required placeholder="Mobile number"></div>
+        <div class="vendor-fields" id="vendor-fields">
+          <div class="field"><label for="reg-shop">Hotel / business name</label><input id="reg-shop" name="shop_name" autocomplete="organization" required placeholder="Business name"></div>
+          <div class="field"><label for="reg-email">Email <small>(optional)</small></label><input id="reg-email" name="email" type="email" autocomplete="email" placeholder="Email address"></div>
+          <div class="field"><label for="reg-address">Delivery address <small>(optional)</small></label><input id="reg-address" name="address" autocomplete="street-address" placeholder="Delivery address"></div>
+          <div class="field"><label for="reg-city">City <small>(optional)</small></label><input id="reg-city" name="city" autocomplete="address-level2" placeholder="City"></div>
+        </div>
+        <div id="farmer-fields" hidden>
+          <div class="field"><label for="reg-village">Village <small>(optional)</small></label><input id="reg-village" name="village" placeholder="Village"></div>
+          <div class="field"><label for="reg-district">District <small>(optional)</small></label><input id="reg-district" name="district" placeholder="District"></div>
+        </div>
+        <div class="field"><label for="reg-password">Create password</label><input id="reg-password" name="password" type="password" minlength="6" required autocomplete="new-password" placeholder="At least 6 characters"></div>
+        <div class="field"><label for="reg-confirm">Confirm password</label><input id="reg-confirm" type="password" required autocomplete="new-password" placeholder="Repeat password"></div>
+        <div id="register-message" class="message" role="status" aria-live="polite" hidden></div>
+        <button type="submit" class="primary" id="register-submit">Create account <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="switch-line" id="switch-line"><span id="switch-prompt">New to Anna's Farm?</span> <button type="button" id="switch-mode">Create an account</button></p>
+      <p class="admin-note" id="admin-note" hidden>Supplier Admin applications require platform approval.</p>
+      <a class="mobile-catalog" href="/vendor/#home">Browse vegetable catalog ↗</a>
+      <footer>© Anna's Farm · <a href="/owner.html">Platform Owner</a></footer>
+    </div>
+  </section>
+</main>
+</body>
+</html>

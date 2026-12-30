@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anna's Farm - Admin Dashboard</title>
+<link rel="stylesheet" href="/admin/style.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="/lang.js?v=3"></script>
+</head>
+<body>
+
+<!-- Login Page -->
+<div id="loginPage" class="login-page">
+  <div class="login-card">
+    <div style="text-align:right;margin-bottom:8px">
+      <button id="langToggleBtnLogin" class="btn btn-sm lang-btn" onclick="toggleLang()" style="font-size:0.82rem;padding:5px 14px;background:#e8f5ed;color:#1a7a3c;border:1.5px solid #1a7a3c;border-radius:20px;cursor:pointer;font-family:inherit">🇮🇳 मराठी</button>
+    </div>
+    <div class="login-logo">🌿</div>
+    <h1>Anna's Farm</h1>
+    <p class="login-subtitle" data-lang="loginSubAdmin">Admin Dashboard</p>
+    <form onsubmit="adminLogin(event)">
+      <div class="form-group">
+        <label><i class="fas fa-envelope"></i> <span data-lang="emailLabel">Email Address</span></label>
+        <input type="email" id="adminEmail" value="admin@annasfarm.com" required>
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-lock"></i> <span data-lang="passwordLabel">Password</span></label>
+        <div class="pwd-wrap">
+          <input type="password" id="adminPassword" autocomplete="current-password" required>
+          <i class="fas fa-eye toggle-pwd" onclick="togglePwdField('adminPassword',this)"></i>
+        </div>
+      </div>
+      <div id="loginError" class="error-box" style="display:none"></div>
+      <button type="submit" class="login-btn" id="loginSubmitBtn">
+        <i class="fas fa-sign-in-alt"></i> <span data-lang="loginToDashboard">Login to Dashboard</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Admin App -->
+<div id="adminApp" style="display:none">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🌿</div>
+      <div class="brand-text"><strong>ANNA'S</strong><span>FARM</span></div>
+      <button class="sidebar-close" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
+    </div>
+    <div style="padding:12px 18px;color:white;font-size:13px"><strong id="admin-farm-label"></strong><br><button type="button" style="background:transparent;border:1px solid #ffffff66;color:white;padding:6px 9px;border-radius:6px;margin-top:7px" onclick="copyVendorInvite()">Copy vendor invite link</button></div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" onclick="showSection('dashboard')" data-section="dashboard"><i class="fas fa-tachometer-alt"></i><span data-lang="navDashboard">Dashboard</span></a>
+      <a class="nav-item" onclick="showSection('vegetables')" data-section="vegetables"><i class="fas fa-seedling"></i><span data-lang="navVegetables">Vegetables</span></a>
+      <a class="nav-item" onclick="showSection('vendors')" data-section="vendors"><i class="fas fa-users"></i><span data-lang="navVendors">Vendors</span></a>
+      <a class="nav-item" onclick="showSection('orders')" data-section="orders"><i class="fas fa-shopping-cart"></i><span data-lang="navOrders">Orders</span></a>
+      <a class="nav-item" onclick="showSection('invoices')" data-section="invoices"><i class="fas fa-file-invoice"></i><span data-lang="navInvoices">Invoices</span></a>
+      <a class="nav-item" onclick="showSection('payments')" data-section="payments"><i class="fas fa-rupee-sign"></i><span data-lang="navPayments">Payments</span></a>
+      <a class="nav-item" onclick="showSection('ledger')" data-section="ledger"><i class="fas fa-book"></i><span data-lang="navLedger">Hisab / Ledger</span></a>
+      <a class="nav-item" onclick="showSection('reports')" data-section="reports"><i class="fas fa-chart-bar"></i><span data-lang="navReports">Reports</span></a>
+      <a class="nav-item" onclick="showSection('farmers')" data-section="farmers"><i class="fas fa-tractor"></i><span data-lang="navFarmers">Farmer Listings</span> <span id="farmerBadge" style="display:none;background:#e53e3e;color:white;border-radius:50%;width:18px;height:18px;font-size:10px;font-weight:700;align-items:center;justify-content:center;margin-left:auto">0</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-info">
+        <div class="admin-avatar">👤</div>
+        <div>
+          <div class="admin-name" id="adminName">Admin</div>
+          <div class="admin-role" data-lang="roleAdmin">Administrator</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="adminLogout()" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content" id="mainContent">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <div class="page-title" id="pageTitle">Dashboard</div>
+      <div class="topbar-actions">
+        <button id="langToggleBtn" class="btn btn-sm lang-btn" onclick="toggleLang()" style="background:#e8f5ed;color:#1a7a3c;border:1.5px solid #1a7a3c;border-radius:20px;padding:6px 14px;cursor:pointer;font-family:inherit;font-weight:600">🇮🇳 मराठी</button>
+        <button class="btn btn-sm btn-outline" onclick="window.open('/vendor','_blank')">
+          <i class="fas fa-external-link-alt"></i> <span data-lang="viewVendorSite">View Vendor Site</span>
+        </button>
+        <span class="topbar-time" id="topbarTime"></span>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section id="section-dashboard" class="section active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header"><h3 data-lang="chartDailySales">Daily Sales (Last 30 Days)</h3></div>
+          <canvas id="dailyChart" height="80"></canvas>
+        </div>
+        <div class="chart-card chart-sm">
+          <div class="chart-header"><h3 data-lang="chartTopVeg">Top Vegetables</h3></div>
+          <canvas id="vegChart" height="200"></canvas>
+        </div>
+      </div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header"><h3 data-lang="chartMonthlySales">Monthly Sales (Last 12 Months)</h3></div>
+          <canvas id="monthlyChart" height="80"></canvas>
+        </div>
+        <div class="chart-card chart-sm">
+          <div class="chart-header"><h3 data-lang="chartRecentVendors">Recent Vendor Registrations</h3></div>
+          <div id="recentVendors"></div>
+        </div>
+      </div>
+      <div class="card full-width">
+        <div class="card-header">
+          <h3 data-lang="recentOrdersTitle">Recent Orders</h3>
+          <button class="btn btn-sm btn-outline" onclick="showSection('orders')" data-lang="viewAll">View All</button>
+        </div>
+        <div class="table-wrap"><table class="data-table" id="recentOrdersTable"></table></div>
+      </div>
+    </section>
+
+    <!-- VEGETABLES -->
+    <section id="section-vegetables" class="section">
+      <div class="section-toolbar">
+        <div class="search-bar">
+          <i class="fas fa-search"></i>
+          <input type="text" id="vegSearch" data-lang-attr="placeholder" data-lang="searchVegPlaceholder" placeholder="Search vegetables..." oninput="filterVegetables()">
+        </div>
+        <button class="btn btn-primary" onclick="openVegModal()">
+          <i class="fas fa-plus"></i> <span data-lang="btnAddVeg">Add Vegetable</span>
+        </button>
+      </div>
+      <div class="table-wrap"><table class="data-table" id="vegetablesTable"></table></div>
+    </section>
+
+    <!-- VENDORS -->
+    <section id="section-vendors" class="section">
+      <div class="section-toolbar">
+        <div class="search-bar">
+          <i class="fas fa-search"></i>
+          <input type="text" id="vendorSearch" data-lang-attr="placeholder" data-lang="searchVendorPlaceholder" placeholder="Search vendors..." oninput="searchVendors()">
+        </div>
+        <select class="filter-select" onchange="searchVendors()" id="vendorStatusFilter">
+          <option value="" data-lang="allStatus">All Status</option>
+          <option value="approved" data-lang="statusApproved">Approved</option>
+          <option value="pending" data-lang="statusPending">Pending</option>
+          <option value="blocked" data-lang="statusBlocked">Blocked</option>
+        </select>
+      </div>
+      <div class="table-wrap"><table class="data-table" id="vendorsTable"></table></div>
+    </section>
+
+    <!-- ORDERS -->
+    <section id="section-orders" class="section">
+      <div class="section-toolbar flex-wrap">
+        <div class="search-bar">
+          <i class="fas fa-search"></i>
+          <input type="text" id="orderSearch" data-lang-attr="placeholder" data-lang="searchOrderPlaceholder" placeholder="Search orders..." oninput="searchOrders()">
+        </div>
+        <select class="filter-select" onchange="searchOrders()" id="orderStatusFilter">
+          <option value="" data-lang="allStatus">All Status</option>
+          <option value="pending" data-lang="statusPending">Pending</option>
+          <option value="accepted" data-lang="statusAccepted">Accepted</option>
+          <option value="packed" data-lang="statusPacked">Packed</option>
+          <option value="dispatched" data-lang="statusDispatched">Dispatched</option>
+          <option value="delivered" data-lang="statusDelivered">Delivered</option>
+          <option value="cancelled" data-lang="statusCancelled">Cancelled</option>
+        </select>
+        <input type="date" id="orderDateFrom" class="filter-select" onchange="searchOrders()">
+        <input type="date" id="orderDateTo" class="filter-select" onchange="searchOrders()">
+      </div>
+      <div class="table-wrap"><table class="data-table" id="ordersTable"></table></div>
+    </section>
+
+    <!-- INVOICES -->
+    <section id="section-invoices" class="section">
+      <div class="section-toolbar">
+        <div class="search-bar">
+          <i class="fas fa-search"></i>
+          <input type="text" id="invoiceSearch" data-lang-attr="placeholder" data-lang="searchInvoicePlaceholder" placeholder="Search invoices..." oninput="searchInvoices()">
+        </div>
+      </div>
+      <div class="table-wrap"><table class="data-table" id="invoicesTable"></table></div>
+    </section>
+
+    <!-- PAYMENTS -->
+    <section id="section-payments" class="section">
+      <div class="section-toolbar">
+        <button class="btn btn-primary" onclick="openPaymentModal()">
+          <i class="fas fa-plus"></i> <span data-lang="btnRecordPayment">Record Payment</span>
+        </button>
+        <input type="date" id="payDateFrom" class="filter-select" onchange="loadPayments()">
+        <input type="date" id="payDateTo" class="filter-select" onchange="loadPayments()">
+      </div>
+      <div class="table-wrap"><table class="data-table" id="paymentsTable"></table></div>
+    </section>
+
+    <!-- LEDGER -->
+    <section id="section-ledger" class="section">
+      <div class="section-toolbar">
+        <select class="filter-select" id="ledgerVendorSelect" onchange="loadLedger()" style="min-width:220px">
+          <option value="" data-lang="selectVendor">Select Vendor</option>
+        </select>
+      </div>
+      <div id="ledgerContent"></div>
+    </section>
+
+    <!-- FARMERS SECTION -->
+    <section id="section-farmers" class="section">
+      <div class="section-toolbar flex-wrap">
+        <div class="search-bar"><i class="fas fa-search"></i><input type="text" id="farmerSearch" placeholder="Search farmers..." oninput="searchFarmers()"></div>
+        <select class="filter-select" id="farmerListingStatus" onchange="loadFarmerListings()">
+          <option value="">All Listings</option>
+          <option value="pending">Pending</option>
+          <option value="seen">Seen</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+      <!-- Farmer listings cards -->
+      <div id="farmerListingsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-bottom:28px"></div>
+      <!-- Farmers table -->
+      <div class="card">
+        <div class="card-header"><h3 data-lang="registeredFarmers">Registered Farmers</h3></div>
+        <div class="table-wrap"><table class="data-table" id="farmersTable"></table></div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="section-reports" class="section">
+      <div class="report-tabs">
+        <button class="rtab active" onclick="showReportTab(this,'sales')">📊 <span data-lang="tabSales">Sales</span></button>
+        <button class="rtab" onclick="showReportTab(this,'outstanding')">💰 <span data-lang="tabOutstanding">Outstanding</span></button>
+        <button class="rtab" onclick="showReportTab(this,'payments')">💳 <span data-lang="tabPayments">Payments</span></button>
+      </div>
+
+      <div id="report-sales" class="report-panel active">
+        <div class="section-toolbar">
+          <select id="reportPeriod" class="filter-select" onchange="loadSalesReport()">
+            <option value="week" data-lang="last7days">Last 7 Days</option>
+            <option value="month" selected data-lang="last30days">Last 30 Days</option>
+            <option value="year" data-lang="lastYear">Last Year</option>
+          </select>
+          <input type="date" id="reportFrom" class="filter-select">
+          <input type="date" id="reportTo" class="filter-select">
+          <button class="btn btn-outline btn-sm" onclick="loadSalesReportCustom()">
+            <i class="fas fa-filter"></i> <span data-lang="btnApply">Apply</span>
+          </button>
+        </div>
+        <div class="kpi-grid" id="reportKpi"></div>
+        <div class="charts-row">
+          <div class="chart-card"><div class="chart-header"><h3 data-lang="chartDailyBreakdown">Daily Breakdown</h3></div><canvas id="reportDailyChart" height="80"></canvas></div>
+          <div class="chart-card"><div class="chart-header"><h3 data-lang="chartVegWise">Vegetable-wise Sales</h3></div><canvas id="reportVegChart" height="200"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 data-lang="chartVendorWise">Vendor-wise Sales</h3></div>
+          <div class="table-wrap"><table class="data-table" id="reportVendorTable"></table></div>
+        </div>
+      </div>
+
+      <div id="report-outstanding" class="report-panel">
+        <div id="outstandingReport"></div>
+      </div>
+
+      <div id="report-payments" class="report-panel">
+        <div class="section-toolbar">
+          <input type="date" id="rptPayFrom" class="filter-select">
+          <input type="date" id="rptPayTo" class="filter-select">
+          <button class="btn btn-outline btn-sm" onclick="loadPaymentReport()">
+            <i class="fas fa-filter"></i> <span data-lang="btnApply">Apply</span>
+          </button>
+        </div>
+        <div id="paymentReport"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Vegetable Modal -->
+<div id="vegModal" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('vegModal')"></div>
+  <div class="modal-box modal-lg">
+    <div class="modal-head">
+      <h3 id="vegModalTitle" data-lang="modalAddVeg">Add Vegetable</h3>
+      <button onclick="closeModal('vegModal')" class="modal-x"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="vegForm" onsubmit="saveVegetable(event)" enctype="multipart/form-data">
+      <input type="hidden" id="vegId">
+      <div class="modal-body">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label data-lang="fieldVegName">Vegetable Name *</label>
+            <input type="text" id="vegName" required data-lang-attr="placeholder" data-lang="vegNamePlaceholder" placeholder="e.g. Tomato">
+          </div>
+          <div class="form-group">
+            <label data-lang="fieldCategory">Category</label>
+            <select id="vegCategory">
+              <option value="" data-lang="selectCategory">Select Category</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-lang="fieldDescription">Description</label>
+          <textarea id="vegDesc" rows="2" data-lang-attr="placeholder" data-lang="descPlaceholder" placeholder="Brief description..."></textarea>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label data-lang="fieldPriceKg">Price per KG (₹) *</label>
+            <input type="number" id="vegPrice" required step="0.01" min="0" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label data-lang="fieldPriceCrate">Price per Crate (₹)</label>
+            <input type="number" id="vegCratePrice" step="0.01" min="0" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label data-lang="fieldCrateWeight">Crate Weight (kg)</label>
+            <input type="number" id="vegCrateWeight" step="0.01" min="0" placeholder="0.00">
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label data-lang="fieldStock">Stock (kg)</label>
+            <input type="number" id="vegStock" step="0.01" min="0" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label data-lang="fieldMinQty">Min Order Qty (kg)</label>
+            <input type="number" id="vegMinQty" step="0.01" min="0" placeholder="1">
+          </div>
+          <div class="form-group">
+            <label data-lang="fieldUnit">Unit</label>
+            <select id="vegUnit">
+              <option value="kg">kg</option>
+              <option value="piece" data-lang="unitPiece">piece</option>
+              <option value="bunch" data-lang="unitBunch">bunch</option>
+              <option value="crate" data-lang="unitCrate">crate</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label data-lang="fieldPhoto">Vegetable Photo</label>
+            <input type="file" id="vegImage" accept="image/*" onchange="previewImage(this)">
+            <div id="imagePreview" style="margin-top:8px"></div>
+          </div>
+          <div class="form-group">
+            <label data-lang="fieldAvailability">Availability</label>
+            <div class="toggle-group">
+              <label class="toggle-label">
+                <input type="checkbox" id="vegAvailable" checked>
+                <span data-lang="checkAvailable">Available for ordering</span>
+              </label>
+              <label class="toggle-label" style="margin-top:8px">
+                <input type="checkbox" id="vegFeatured">
+                <span data-lang="checkFeatured">Featured product</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('vegModal')" data-lang="btnCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="vegSaveBtn">
+          <i class="fas fa-save"></i> <span data-lang="btnSaveVeg">Save Vegetable</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Vendor Edit Modal -->
+<div id="vendorModal" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('vendorModal')"></div>
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 data-lang="modalEditVendor">Edit Vendor</h3>
+      <button onclick="closeModal('vendorModal')" class="modal-x"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row-2">
+        <div class="form-group"><label data-lang="fieldName">Name</label><input type="text" id="editVendorName"></div>
+        <div class="form-group"><label data-lang="fieldShopName">Shop Name</label><input type="text" id="editVendorShop"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group"><label data-lang="fieldMobile">Mobile</label><input type="text" id="editVendorMobile"></div>
+        <div class="form-group"><label data-lang="fieldEmail">Email</label><input type="email" id="editVendorEmail"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group"><label data-lang="fieldAddress">Address</label><input type="text" id="editVendorAddress"></div>
+        <div class="form-group"><label data-lang="fieldCity">City</label><input type="text" id="editVendorCity"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label data-lang="fieldStatus">Status</label>
+          <select id="editVendorStatus">
+            <option value="approved" data-lang="statusApproved">Approved</option>
+            <option value="pending" data-lang="statusPending">Pending</option>
+            <option value="blocked" data-lang="statusBlocked">Blocked</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-lang="fieldOpeningBalance">Opening Balance (₹)</label>
+          <input type="number" id="editVendorBalance" step="0.01">
+        </div>
+      </div>
+      <input type="hidden" id="editVendorId">
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('vendorModal')" data-lang="btnCancel">Cancel</button>
+      <button class="btn btn-primary" onclick="saveVendor()">
+        <i class="fas fa-save"></i> <span data-lang="btnSaveChanges">Save Changes</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Order Detail Modal -->
+<div id="orderModal" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('orderModal')"></div>
+  <div class="modal-box modal-lg">
+    <div class="modal-head">
+      <h3 data-lang="modalOrderDetails">Order Details</h3>
+      <button onclick="closeModal('orderModal')" class="modal-x"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="orderModalContent"></div>
+    <div class="modal-foot" id="orderModalFoot"></div>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div id="paymentModal" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('paymentModal')"></div>
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 data-lang="modalRecordPayment">Record Payment</h3>
+      <button onclick="closeModal('paymentModal')" class="modal-x"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label data-lang="fieldVendor">Vendor *</label>
+        <select id="payVendor" onchange="loadVendorOrders(this.value)">
+          <option value="" data-lang="selectVendor">Select Vendor</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label data-lang="fieldLinkOrder">Link to Order (Optional)</label>
+        <select id="payOrder">
+          <option value="" data-lang="noOrder">No specific order</option>
+        </select>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label data-lang="fieldAmount">Amount (₹) *</label>
+          <input type="number" id="payAmount" step="0.01" min="0" placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label data-lang="fieldPayMethod">Payment Method</label>
+          <select id="payMethod">
+            <option value="cash" data-lang="methodCash">Cash</option>
+            <option value="upi">UPI</option>
+            <option value="bank_transfer" data-lang="methodBank">Bank Transfer</option>
+            <option value="cheque" data-lang="methodCheque">Cheque</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label data-lang="fieldPayDate">Payment Date</label>
+          <input type="datetime-local" id="payDate">
+        </div>
+        <div class="form-group">
+          <label data-lang="fieldRefNo">Reference Number</label>
+          <input type="text" id="payRef" data-lang-attr="placeholder" data-lang="refPlaceholder" placeholder="UPI/Cheque no.">
+        </div>
+      </div>
+      <div class="form-group">
+        <label data-lang="fieldNotes">Notes</label>
+        <textarea id="payNotes" rows="2" data-lang-attr="placeholder" data-lang="notesPlaceholder" placeholder="Additional notes..."></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('paymentModal')" data-lang="btnCancel">Cancel</button>
+      <button class="btn btn-primary" onclick="savePayment()">
+        <i class="fas fa-save"></i> <span data-lang="btnSavePayment">Record Payment</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Vendor Detail Modal -->
+<div id="vendorDetailModal" class="modal">
+  <div class="modal-backdrop" onclick="closeModal('vendorDetailModal')"></div>
+  <div class="modal-box modal-xl">
+    <div class="modal-head">
+      <h3 id="vendorDetailTitle" data-lang="modalVendorDetails">Vendor Details</h3>
+      <button onclick="closeModal('vendorDetailModal')" class="modal-x"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="vendorDetailContent"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="adminToast" class="toast"></div>
+
+<script src="/admin/app.js?v=5"></script>
+<div style="background:#e9f3e9;text-align:center;padding:12px;color:#164b32" id="admin-farm-label"></div><nav aria-label="Portal navigation" style="display:flex;justify-content:center;align-items:center;gap:20px;flex-wrap:wrap;padding:14px;background:#173e2b;color:white;font-family:system-ui,sans-serif;font-size:14px"><a href="/" style="color:white">Account sign-in</a><a href="/vendor/#products" style="color:white">Browse vegetables</a></nav>
+</body>
+</html>

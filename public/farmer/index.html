@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anna's Farm - Farmer Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --primary: #2d7a1f;
+  --primary-dark: #1e5a13;
+  --primary-light: #e8f5e3;
+  --accent: #f4a823;
+  --text: #2d3748;
+  --text-light: #718096;
+  --border: #e2e8f0;
+  --bg: #f7faf4;
+  --white: #ffffff;
+  --radius: 14px;
+  --shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Poppins',sans-serif; background:var(--bg); color:var(--text); }
+
+/* NAV */
+.navbar { background:var(--white); border-bottom:3px solid var(--primary); padding:0 20px; height:65px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; box-shadow:var(--shadow); }
+.nav-logo { display:flex; align-items:center; gap:10px; font-size:1.1rem; font-weight:800; color:var(--primary); }
+.nav-logo span { color:var(--accent); }
+.lang-btn { background:var(--primary-light); color:var(--primary); border:1.5px solid var(--primary); border-radius:20px; padding:5px 14px; cursor:pointer; font-family:inherit; font-weight:600; font-size:0.82rem; }
+
+/* PAGES */
+.page { display:none; }
+.page.active { display:block; }
+
+/* AUTH */
+.auth-wrap { min-height:calc(100vh - 65px); display:flex; align-items:center; justify-content:center; padding:30px 20px; background:linear-gradient(135deg, #1e5a13, #2d7a1f, #4caf50); }
+.auth-card { background:var(--white); border-radius:var(--radius); padding:40px; width:100%; max-width:440px; box-shadow:0 20px 60px rgba(0,0,0,0.15); }
+.auth-logo { font-size:3.5rem; text-align:center; display:block; margin-bottom:10px; }
+.auth-card h2 { font-size:1.6rem; font-weight:800; text-align:center; color:var(--primary); margin-bottom:6px; }
+.auth-card p { text-align:center; color:var(--text-light); font-size:0.9rem; margin-bottom:28px; }
+.form-group { margin-bottom:14px; }
+.form-group label { display:block; font-size:0.82rem; font-weight:600; color:var(--text-light); margin-bottom:5px; text-transform:uppercase; letter-spacing:0.3px; }
+.form-group input, .form-group select, .form-group textarea { width:100%; padding:11px 14px; border:1.5px solid var(--border); border-radius:9px; font-family:inherit; font-size:0.92rem; outline:none; transition:border-color 0.2s; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--primary); }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 24px; border-radius:25px; font-weight:700; font-size:0.92rem; cursor:pointer; border:2px solid transparent; font-family:inherit; transition:all 0.2s; width:100%; }
+.btn-primary { background:var(--primary); color:white; border-color:var(--primary); margin-top:6px; }
+.btn-primary:hover { background:var(--primary-dark); transform:translateY(-1px); }
+.btn-outline { background:transparent; color:var(--primary); border-color:var(--primary); }
+.btn-outline:hover { background:var(--primary-light); }
+.auth-switch { text-align:center; margin-top:16px; font-size:0.88rem; color:var(--text-light); }
+.auth-switch a { color:var(--primary); font-weight:600; cursor:pointer; }
+.error-msg { background:#fed7d7; color:#c53030; padding:9px 14px; border-radius:8px; font-size:0.85rem; margin-bottom:12px; }
+.success-msg { background:#c6f6d5; color:#22543d; padding:9px 14px; border-radius:8px; font-size:0.85rem; margin-bottom:12px; }
+
+/* DASHBOARD */
+.dash-wrap { max-width:900px; margin:0 auto; padding:24px 20px; }
+.dash-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px; }
+.dash-header h2 { font-size:1.4rem; font-weight:800; color:var(--primary); }
+.farmer-name { font-size:0.9rem; color:var(--text-light); }
+.stats-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-bottom:24px; }
+.stat-box { background:var(--white); border:2px solid var(--border); border-radius:var(--radius); padding:18px; text-align:center; }
+.stat-box strong { display:block; font-size:1.6rem; font-weight:800; color:var(--primary); }
+.stat-box span { font-size:0.78rem; color:var(--text-light); }
+.stat-box.orange strong { color:var(--accent); }
+.stat-box.green strong { color:#38a169; }
+.stat-box.red strong { color:#e53e3e; }
+
+/* ADD LISTING FORM */
+.section-card { background:var(--white); border-radius:var(--radius); padding:24px; margin-bottom:20px; box-shadow:var(--shadow); }
+.section-card h3 { font-size:1rem; font-weight:700; color:var(--primary); margin-bottom:18px; display:flex; align-items:center; gap:8px; }
+.img-preview-box { border:2px dashed var(--border); border-radius:10px; padding:20px; text-align:center; cursor:pointer; transition:border-color 0.2s; min-height:120px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; color:var(--text-light); font-size:0.88rem; }
+.img-preview-box:hover { border-color:var(--primary); color:var(--primary); }
+.img-preview-box img { max-width:200px; max-height:140px; object-fit:cover; border-radius:8px; }
+.img-preview-box i { font-size:2rem; }
+
+/* LISTINGS GRID */
+.listings-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+.listing-card { background:var(--white); border:2px solid var(--border); border-radius:var(--radius); overflow:hidden; transition:all 0.2s; }
+.listing-card:hover { border-color:var(--primary); box-shadow:var(--shadow); }
+.listing-img { width:100%; height:160px; object-fit:cover; background:var(--primary-light); display:flex; align-items:center; justify-content:center; font-size:3.5rem; }
+.listing-img img { width:100%; height:160px; object-fit:cover; }
+.listing-info { padding:14px; }
+.listing-name { font-weight:700; font-size:1rem; margin-bottom:6px; }
+.listing-qty { font-size:0.85rem; color:var(--text-light); margin-bottom:4px; }
+.listing-price { font-size:0.9rem; color:var(--primary); font-weight:700; margin-bottom:8px; }
+.listing-date { font-size:0.75rem; color:var(--text-light); margin-bottom:10px; }
+.listing-footer { display:flex; align-items:center; justify-content:space-between; }
+.status-badge { padding:3px 10px; border-radius:20px; font-size:0.72rem; font-weight:700; }
+.status-pending { background:#fefcbf; color:#744210; }
+.status-approved { background:#c6f6d5; color:#22543d; }
+.status-rejected { background:#fed7d7; color:#742a2a; }
+.status-seen { background:#bee3f8; color:#2a4365; }
+.btn-delete { background:none; border:1.5px solid #e53e3e; color:#e53e3e; padding:5px 12px; border-radius:20px; cursor:pointer; font-size:0.78rem; font-weight:600; font-family:inherit; transition:all 0.2s; }
+.btn-delete:hover { background:#e53e3e; color:white; }
+
+/* EMPTY */
+.empty-box { text-align:center; padding:50px 20px; color:var(--text-light); }
+.empty-box i { font-size:3rem; display:block; margin-bottom:14px; opacity:0.3; }
+
+/* TOAST */
+.toast { position:fixed; bottom:20px; right:20px; background:var(--text); color:white; padding:12px 20px; border-radius:10px; font-size:0.88rem; font-weight:500; transform:translateY(80px); opacity:0; transition:all 0.3s; z-index:9999; }
+.toast.show { transform:translateY(0); opacity:1; }
+.toast.success { background:var(--primary); }
+.toast.error { background:#e53e3e; }
+
+/* MOBILE */
+@media(max-width:600px) { .form-row { grid-template-columns:1fr; } .listings-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-logo">🌾 ANNA'S <span>FARM</span> &nbsp;|&nbsp; <small style="font-weight:500;color:#666">Farmer Portal</small></div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <button class="lang-btn" id="langBtn" onclick="toggleFarmerLang()">🇮🇳 मराठी</button>
+    <div id="navUser" style="display:none;font-size:0.85rem;color:var(--text-light)"></div>
+    <button id="navLogout" style="display:none;background:none;border:1.5px solid #e53e3e;color:#e53e3e;padding:5px 14px;border-radius:20px;cursor:pointer;font-family:inherit;font-weight:600;font-size:0.82rem" onclick="farmerLogout()">Logout</button>
+  </div>
+</nav>
+
+<!-- LOGIN -->
+<div id="page-login" class="page active">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <span class="auth-logo">🌾</span>
+      <h2 id="loginTitle">Farmer Login</h2>
+      <p id="loginSub">Login to your farmer account</p>
+      <form onsubmit="farmerLogin(event)">
+        <div class="form-group">
+          <label id="lbl_mobile">Mobile Number</label>
+          <input type="tel" id="loginMobile" placeholder="Enter your mobile number" required>
+        </div>
+        <div class="form-group">
+          <label id="lbl_password">Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" required>
+        </div>
+        <div id="loginErr" class="error-msg" style="display:none"></div>
+        <button type="submit" class="btn btn-primary" id="loginBtn">
+          <i class="fas fa-sign-in-alt"></i> <span id="loginBtnTxt">Login</span>
+        </button>
+      </form>
+      <div class="auth-switch" id="loginSwitch">Don't have an account? <a onclick="showFarmerPage('register')" id="goRegister">Register here</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="page-register" class="page">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <span class="auth-logo">🌾</span>
+      <h2 id="regTitle">Farmer Registration</h2>
+      <p id="regSub">Create your free farmer account</p>
+      <form onsubmit="farmerRegister(event)">
+        <div class="form-group">
+          <label id="lbl_name">Full Name</label>
+          <input type="text" id="regName" placeholder="Your full name" required>
+        </div>
+        <div class="form-group">
+          <label id="lbl_mobile2">Mobile Number</label>
+          <input type="tel" id="regMobile" placeholder="10-digit mobile number" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label id="lbl_village">Village</label>
+            <input type="text" id="regVillage" placeholder="Your village">
+          </div>
+          <div class="form-group">
+            <label id="lbl_district">District</label>
+            <input type="text" id="regDistrict" placeholder="District">
+          </div>
+        </div>
+        <div class="form-group">
+          <label id="lbl_password2">Password</label>
+          <input type="password" id="regPassword" placeholder="Min 6 characters" required>
+        </div>
+        <div id="regErr" class="error-msg" style="display:none"></div>
+        <div id="regSucc" class="success-msg" style="display:none"></div>
+        <button type="submit" class="btn btn-primary" id="regBtn">
+          <i class="fas fa-user-plus"></i> <span id="regBtnTxt">Register</span>
+        </button>
+      </form>
+      <div class="auth-switch"><span id="haveAccount">Already have an account?</span> <a onclick="showFarmerPage('login')" id="goLogin">Login here</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page">
+  <div class="dash-wrap">
+    <div class="dash-header">
+      <div>
+        <h2 id="dashTitle">My Dashboard</h2>
+        <div class="farmer-name" id="farmerNameDisplay"></div>
+      </div>
+      <button class="btn btn-primary" style="width:auto;padding:10px 20px" onclick="showFarmerPage('add')">
+        <i class="fas fa-plus"></i> <span id="btnAddListingTxt">Add Listing</span>
+      </button>
+    </div>
+
+    <div class="stats-row" id="statsRow"></div>
+
+    <div class="section-card">
+      <h3><i class="fas fa-list"></i> <span id="myListingsTitle">My Listings</span></h3>
+      <div id="listingsGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD LISTING -->
+<div id="page-add" class="page">
+  <div class="dash-wrap">
+    <div class="dash-header">
+      <h2 id="addListingTitle">Add New Listing</h2>
+      <button class="btn btn-outline" style="width:auto;padding:8px 18px" onclick="showFarmerPage('dashboard')">
+        <i class="fas fa-arrow-left"></i> <span id="backTxt">Back</span>
+      </button>
+    </div>
+    <div class="section-card">
+      <form id="addListingForm" onsubmit="submitListing(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label id="lbl_vegname">Vegetable Name *</label>
+            <input type="text" id="lstVegName" placeholder="e.g. Tomato, Spinach" required>
+          </div>
+          <div class="form-group">
+            <label id="lbl_category">Category</label>
+            <select id="lstCategory">
+              <option value="">Select Category</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label id="lbl_qty">Available Quantity (kg) *</label>
+            <input type="number" id="lstQty" placeholder="e.g. 100" step="0.5" min="1" required>
+          </div>
+          <div class="form-group">
+            <label id="lbl_price">Expected Price per kg (₹)</label>
+            <input type="number" id="lstPrice" placeholder="e.g. 25" step="0.5" min="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label id="lbl_harvest">Harvest Date</label>
+            <input type="date" id="lstHarvest">
+          </div>
+        </div>
+        <div class="form-group">
+          <label id="lbl_desc">Description</label>
+          <textarea id="lstDesc" rows="3" placeholder="Quality, variety, special notes..."></textarea>
+        </div>
+        <div class="form-group">
+          <label id="lbl_photo">Vegetable Photo *</label>
+          <div class="img-preview-box" onclick="document.getElementById('lstImage').click()" id="imgPreviewBox">
+            <i class="fas fa-camera"></i>
+            <span id="photoHint">Click to upload photo</span>
+          </div>
+          <input type="file" id="lstImage" accept="image/*" style="display:none" onchange="previewFarmerImg(this)">
+        </div>
+        <div id="addErr" class="error-msg" style="display:none"></div>
+        <button type="submit" class="btn btn-primary" id="addBtn">
+          <i class="fas fa-upload"></i> <span id="addBtnTxt">Submit Listing</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="farmerToast" class="toast"></div>
+
+<script>
+function escapeHTML(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+const API = '/api';
+let farmerToken = localStorage.getItem('af_farmer_token');
+let farmerUser = JSON.parse(localStorage.getItem('af_farmer_user') || 'null');
+let farmerLang = localStorage.getItem('af_lang') || 'en';
+
+const TXT = {
+  en: {
+    loginTitle:'Farmer Login', loginSub:'Login to your farmer account',
+    lbl_mobile:'Mobile Number', lbl_password:'Password', loginBtnTxt:'Login',
+    goRegister:'Register here', loginSwitch:"Don't have an account?",
+    regTitle:'Farmer Registration', regSub:'Create your free farmer account',
+    lbl_name:'Full Name', lbl_mobile2:'Mobile Number', lbl_village:'Village',
+    lbl_district:'District', lbl_password2:'Password', regBtnTxt:'Register',
+    haveAccount:'Already have an account?', goLogin:'Login here',
+    dashTitle:'My Dashboard', btnAddListingTxt:'Add Listing',
+    myListingsTitle:'My Listings', addListingTitle:'Add New Listing', backTxt:'Back',
+    lbl_vegname:'Vegetable Name *', lbl_category:'Category',
+    lbl_qty:'Available Quantity (kg) *', lbl_price:'Expected Price per kg (₹)',
+    lbl_harvest:'Harvest Date', lbl_desc:'Description', lbl_photo:'Vegetable Photo',
+    photoHint:'Click to upload photo', addBtnTxt:'Submit Listing',
+    statTotal:'Total Listings', statPending:'Pending Review',
+    statApproved:'Approved', statRejected:'Rejected',
+    emptyMsg:'No listings yet. Add your first vegetable listing!',
+    pending:'Pending', approved:'Approved', rejected:'Rejected', seen:'Seen',
+    logout:'Logout', adminNote:'Admin Note',
+    deleteConfirm:'Delete this listing?',
+    submitting:'Submitting...', loggingIn:'Logging in...', registering:'Registering...',
+    successListing:'Listing submitted successfully!',
+    successRegister:'Registration successful! You can now login.',
+    deleteSuccess:'Listing deleted',
+    catPlaceholder:'Select Category'
+  },
+  mr: {
+    loginTitle:'शेतकरी लॉगिन', loginSub:'तुमच्या शेतकरी खात्यात लॉगिन करा',
+    lbl_mobile:'मोबाईल नंबर', lbl_password:'पासवर्ड', loginBtnTxt:'लॉगिन करा',
+    goRegister:'येथे नोंदणी करा', loginSwitch:'खाते नाही?',
+    regTitle:'शेतकरी नोंदणी', regSub:'तुमचे मोफत शेतकरी खाते तयार करा',
+    lbl_name:'पूर्ण नाव', lbl_mobile2:'मोबाईल नंबर', lbl_village:'गाव',
+    lbl_district:'जिल्हा', lbl_password2:'पासवर्ड', regBtnTxt:'नोंदणी करा',
+    haveAccount:'आधीच खाते आहे?', goLogin:'येथे लॉगिन करा',
+    dashTitle:'माझा डॅशबोर्ड', btnAddListingTxt:'माल जोडा',
+    myListingsTitle:'माझे माल', addListingTitle:'नवीन माल जोडा', backTxt:'मागे',
+    lbl_vegname:'भाजीचे नाव *', lbl_category:'वर्ग',
+    lbl_qty:'उपलब्ध प्रमाण (किलो) *', lbl_price:'अपेक्षित किंमत प्रति किलो (₹)',
+    lbl_harvest:'काढणी तारीख', lbl_desc:'वर्णन', lbl_photo:'भाजीचा फोटो',
+    photoHint:'फोटो अपलोड करण्यासाठी क्लिक करा', addBtnTxt:'माल सादर करा',
+    statTotal:'एकूण माल', statPending:'पुनरावलोकन प्रलंबित',
+    statApproved:'मंजूर', statRejected:'नाकारले',
+    emptyMsg:'अजून कोणताही माल नाही. तुमची पहिली भाजी जोडा!',
+    pending:'प्रलंबित', approved:'मंजूर', rejected:'नाकारले', seen:'पाहिले',
+    logout:'बाहेर पडा', adminNote:'प्रशासक टीप',
+    deleteConfirm:'हे माल हटवायचे?',
+    submitting:'सादर होत आहे...', loggingIn:'लॉगिन होत आहे...', registering:'नोंदणी होत आहे...',
+    successListing:'माल यशस्वीरित्या सादर झाला!',
+    successRegister:'नोंदणी यशस्वी! आता लॉगिन करा.',
+    deleteSuccess:'माल हटवला',
+    catPlaceholder:'वर्ग निवडा'
+  }
+};
+
+function tF(key) { return TXT[farmerLang][key] || TXT['en'][key] || key; }
+
+function toggleFarmerLang() {
+  farmerLang = farmerLang === 'en' ? 'mr' : 'en';
+  localStorage.setItem('af_lang', farmerLang);
+  document.getElementById('langBtn').innerHTML = farmerLang === 'en' ? '🇮🇳 मराठी' : '🇬🇧 English';
+  applyFarmerLang();
+}
+
+function applyFarmerLang() {
+  ['loginTitle','loginSub','lbl_mobile','lbl_password','loginBtnTxt','goRegister','loginSwitch',
+   'regTitle','regSub','lbl_name','lbl_mobile2','lbl_village','lbl_district','lbl_password2',
+   'regBtnTxt','haveAccount','goLogin','dashTitle','btnAddListingTxt','myListingsTitle',
+   'addListingTitle','backTxt','lbl_vegname','lbl_category','lbl_qty','lbl_price',
+   'lbl_harvest','lbl_desc','lbl_photo','photoHint','addBtnTxt','logout'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = tF(id);
+  });
+  document.getElementById('navLogout').textContent = tF('logout');
+}
+
+// Apply lang on load
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('langBtn').innerHTML = farmerLang === 'en' ? '🇮🇳 मराठी' : '🇬🇧 English';
+  applyFarmerLang();
+  loadCategories();
+  if (farmerToken && farmerUser) {
+    updateNavUser();
+    showFarmerPage('dashboard');
+    loadDashboard();
+  } else location.replace('/?role=farmer&farm='+encodeURIComponent(localStorage.getItem('af_farmer_farm')||'AF001'));
+});
+
+async function apiF(endpoint, method = 'GET', body = null, isForm = false) {
+  const opts = { method, headers: {} };
+  if (farmerToken) opts.headers['Authorization'] = 'Bearer ' + farmerToken;
+  if (body && !isForm) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  else if (body) opts.body = body;
+  const res = await fetch(API + endpoint, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw { status: res.status, message: data.error || 'Request failed' };
+  return data;
+}
+
+function showFarmerPage(page) {
+  if (page === 'login' || page === 'register') { location.assign('/?role=farmer&farm='+encodeURIComponent(localStorage.getItem('af_farmer_farm')||'AF001')+(page==='register'?'&mode=register':'')); return; }
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (page === 'dashboard') loadDashboard();
+}
+
+function updateNavUser() {
+  const el = document.getElementById('navUser');
+  const logoutBtn = document.getElementById('navLogout');
+  if (farmerUser) {
+    el.textContent = '👤 ' + farmerUser.name;
+    el.style.display = 'block';
+    logoutBtn.style.display = 'block';
+  }
+}
+
+async function farmerLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  document.getElementById('loginErr').style.display = 'none';
+  btn.disabled = true;
+  document.getElementById('loginBtnTxt').textContent = tF('loggingIn');
+  try {
+    const data = await apiF('/farmers/login', 'POST', {
+      mobile: document.getElementById('loginMobile').value.trim(),
+      password: document.getElementById('loginPassword').value
+    });
+    farmerToken = data.token;
+    farmerUser = { id: data.id, name: data.name, mobile: data.mobile };
+    localStorage.setItem('af_farmer_token', farmerToken);
+    localStorage.setItem('af_farmer_user', JSON.stringify(farmerUser));
+    updateNavUser();
+    showFarmerPage('dashboard');
+    toast(tF('loggingIn').replace('...','') + ' ✅', 'success');
+  } catch (err) {
+    const el = document.getElementById('loginErr');
+    el.textContent = err.message; el.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    document.getElementById('loginBtnTxt').textContent = tF('loginBtnTxt');
+  }
+}
+
+async function farmerRegister(e) {
+  e.preventDefault();
+  const btn = document.getElementById('regBtn');
+  document.getElementById('regErr').style.display = 'none';
+  document.getElementById('regSucc').style.display = 'none';
+  btn.disabled = true;
+  document.getElementById('regBtnTxt').textContent = tF('registering');
+  try {
+    await apiF('/farmers/register', 'POST', {
+      name: document.getElementById('regName').value.trim(),
+      mobile: document.getElementById('regMobile').value.trim(),
+      village: document.getElementById('regVillage').value.trim(),
+      district: document.getElementById('regDistrict').value.trim(),
+      password: document.getElementById('regPassword').value
+    });
+    const el = document.getElementById('regSucc');
+    el.textContent = tF('successRegister');
+    el.style.display = 'block';
+    e.target.reset();
+    setTimeout(() => showFarmerPage('login'), 2000);
+  } catch (err) {
+    const el = document.getElementById('regErr');
+    el.textContent = err.message; el.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    document.getElementById('regBtnTxt').textContent = tF('regBtnTxt');
+  }
+}
+
+function farmerLogout() {
+  farmerToken = null; farmerUser = null;
+  localStorage.removeItem('af_farmer_token');
+  localStorage.removeItem('af_farmer_user');
+  document.getElementById('navUser').style.display = 'none';
+  document.getElementById('navLogout').style.display = 'none';
+  showFarmerPage('login');
+}
+
+async function loadCategories() {
+  try {
+    const cats = await apiF('/categories');
+    const sel = document.getElementById('lstCategory');
+    sel.innerHTML = `<option value="">${tF('catPlaceholder')}</option>` + cats.map(c => `<option value="${c.id}">${escapeHTML(c.icon)} ${escapeHTML(c.name)}</option>`).join('');
+  } catch(e) {}
+}
+
+async function loadDashboard() {
+  if (!farmerToken) return;
+  try {
+    document.getElementById('farmerNameDisplay').textContent = '🌾 ' + (farmerUser?.name || '');
+    const listings = await apiF('/farmers/listings/my');
+    const total = listings.length;
+    const pending = listings.filter(l => l.status === 'pending').length;
+    const approved = listings.filter(l => l.status === 'approved').length;
+    const rejected = listings.filter(l => l.status === 'rejected').length;
+
+    document.getElementById('statsRow').innerHTML = `
+      <div class="stat-box"><strong>${total}</strong><span>${tF('statTotal')}</span></div>
+      <div class="stat-box orange"><strong>${pending}</strong><span>${tF('statPending')}</span></div>
+      <div class="stat-box green"><strong>${approved}</strong><span>${tF('statApproved')}</span></div>
+      <div class="stat-box red"><strong>${rejected}</strong><span>${tF('statRejected')}</span></div>`;
+
+    const grid = document.getElementById('listingsGrid');
+    if (listings.length === 0) {
+      grid.innerHTML = `<div class="empty-box"><i class="fas fa-seedling"></i><p>${tF('emptyMsg')}</p></div>`;
+      return;
+    }
+    grid.innerHTML = `<div class="listings-grid">${listings.map(l => `
+      <div class="listing-card">
+        <div class="listing-img">${l.image ? `<img src="${escapeHTML(l.image)}" alt="${escapeHTML(l.vegetable_name)}">` : '🥦'}</div>
+        <div class="listing-info">
+          <div class="listing-name">${escapeHTML(l.vegetable_name)}</div>
+          <div class="listing-qty">📦 ${l.quantity_kg} kg${l.category_name ? ' • ' + escapeHTML(l.category_name) : ''}</div>
+          ${l.expected_price ? `<div class="listing-price">₹${l.expected_price}/kg</div>` : ''}
+          ${l.harvest_date ? `<div class="listing-date">🗓️ ${new Date(l.harvest_date).toLocaleDateString('en-IN')}</div>` : ''}
+          ${l.description ? `<div class="listing-date" style="color:#555">${escapeHTML(l.description)}</div>` : ''}
+          ${l.admin_notes ? `<div style="font-size:0.78rem;color:#805ad5;margin-top:4px"><strong>${tF('adminNote')}:</strong> ${escapeHTML(l.admin_notes)}</div>` : ''}
+          <div class="listing-footer" style="margin-top:10px">
+            <span class="status-badge status-${l.status}">${tF(l.status)}</span>
+            <button class="btn-delete" onclick="deleteListing(${l.id})"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+      </div>`).join('')}</div>`;
+  } catch (err) {
+    if (err.status === 401 || err.status === 403) farmerLogout(); else toast(err.message,'error');
+  }
+}
+
+async function submitListing(e) {
+  e.preventDefault();
+  const btn = document.getElementById('addBtn');
+  document.getElementById('addErr').style.display = 'none';
+  btn.disabled = true;
+  document.getElementById('addBtnTxt').textContent = tF('submitting');
+  const form = new FormData();
+  form.append('vegetable_name', document.getElementById('lstVegName').value);
+  form.append('category_id', document.getElementById('lstCategory').value);
+  form.append('quantity_kg', document.getElementById('lstQty').value);
+  form.append('expected_price', document.getElementById('lstPrice').value);
+  form.append('description', document.getElementById('lstDesc').value);
+  form.append('harvest_date', document.getElementById('lstHarvest').value);
+  const imgFile = document.getElementById('lstImage').files[0];
+  if (!imgFile) {
+    document.getElementById('addErr').textContent = farmerLang === 'mr' ? 'फोटो आवश्यक आहे' : 'Please upload a photo';
+    document.getElementById('addErr').style.display = 'block';
+    btn.disabled = false;
+    document.getElementById('addBtnTxt').textContent = tF('addBtnTxt');
+    return;
+  }
+  form.append('image', imgFile);
+  try {
+    await apiF('/farmers/listings', 'POST', form, true);
+    toast(tF('successListing'), 'success');
+    e.target.reset();
+    document.getElementById('imgPreviewBox').innerHTML = `<i class="fas fa-camera"></i><span>${tF('photoHint')}</span>`;
+    showFarmerPage('dashboard');
+  } catch (err) {
+    document.getElementById('addErr').textContent = err.message;
+    document.getElementById('addErr').style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    document.getElementById('addBtnTxt').textContent = tF('addBtnTxt');
+  }
+}
+
+async function deleteListing(id) {
+  if (!confirm(tF('deleteConfirm'))) return;
+  try {
+    await apiF('/farmers/listings/' + id, 'DELETE');
+    toast(tF('deleteSuccess'), 'success');
+    loadDashboard();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+function previewFarmerImg(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('imgPreviewBox').innerHTML = `<img src="${e.target.result}"><br><small style="color:var(--text-light)">Click to change</small>`;
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function toast(msg, type = '') {
+  const el = document.getElementById('farmerToast');
+  el.textContent = msg; el.className = 'toast show ' + type;
+  if (el._t) clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 3200);
+}
+</script>
+<nav aria-label="Portal navigation" style="display:flex;justify-content:center;align-items:center;gap:20px;flex-wrap:wrap;padding:14px;background:#173e2b;color:white;font-family:system-ui,sans-serif;font-size:14px"><a href="/" style="color:white">Account sign-in</a><a href="/vendor/#products" style="color:white">Browse vegetables</a></nav>
+</body>
+</html>

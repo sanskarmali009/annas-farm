@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anna's Farm - Fresh Vegetable Wholesale</title>
+<link rel="stylesheet" href="/vendor/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="/lang.js?v=3"></script>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="#home" class="nav-logo" onclick="showPage('home')">
+      <div class="logo-icon">🌿</div>
+      <div class="logo-text"><span>ANNA'S</span> FARM</div>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#" onclick="showPage('home')" class="nav-link active" data-page="home">Home</a></li>
+      <li><a href="#" onclick="showPage('products')" class="nav-link" data-page="products">Products</a></li>
+      <li><a href="#" onclick="showPage('contact')" class="nav-link" data-page="contact">Contact</a></li>
+      <li id="navDashboard" style="display:none"><a href="#" onclick="showPage('dashboard')" class="nav-link" data-page="dashboard">My Account</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button id="vendorLangBtn" class="lang-toggle-btn" onclick="toggleVendorLang()">🇮🇳 मराठी</button>
+      <div class="cart-icon" onclick="showPage('cart')" id="cartIcon">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </div>
+      <div id="userMenu" style="display:none">
+        <div class="user-dropdown">
+          <button class="btn btn-primary user-btn" onclick="toggleUserMenu()">
+            <i class="fas fa-user"></i> <span id="userName">User</span> <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="dropdown-menu" id="userDropdown">
+            <a onclick="showPage('dashboard')"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a onclick="showPage('orders')"><i class="fas fa-box"></i> My Orders</a>
+            <a onclick="showPage('account')"><i class="fas fa-cog"></i> Account</a>
+            <a href="/?role=vendor" id="switchSupplierLink"><i class="fas fa-exchange-alt"></i> Choose supplier</a>
+            <a onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="hamburger" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<!-- Pages Container -->
+<div id="app">
+
+  <!-- HOME PAGE -->
+  <div id="page-home" class="page active">
+    <!-- Hero Banner -->
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <div class="hero-badge"><i class="fas fa-leaf"></i> Fresh From Farm</div>
+        <h1>Anna's Farm<br><span>Wholesale Vegetables</span></h1>
+        <p>Premium quality fresh vegetables delivered to your shop. Competitive wholesale prices for local vendors and shopkeepers.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" onclick="showPage('products')"><i class="fas fa-shopping-basket"></i> Shop Now</button>
+
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><strong>500+</strong><span>Products</span></div>
+          <div class="stat"><strong>200+</strong><span>Vendors</span></div>
+          <div class="stat"><strong>Daily</strong><span>Fresh Supply</span></div>
+        </div>
+      </div>
+      <div class="hero-image">
+        <div class="hero-veg-grid" id="heroVegGrid"></div>
+      </div>
+    </section>
+
+    <!-- Search Bar -->
+    <section class="search-section">
+      <div class="container">
+        <div class="search-box-home">
+          <i class="fas fa-search"></i>
+          <input type="text" id="homeSearch" placeholder="Search for vegetables... (tomato, potato, spinach)" onkeyup="handleHomeSearch(event)">
+          <button onclick="searchProducts()">Search</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="section categories-section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Shop by <span>Category</span></h2>
+          <p>Browse our fresh vegetable categories</p>
+        </div>
+        <div class="categories-grid" id="categoriesGrid"></div>
+      </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="section" style="background:#f8fffe">
+      <div class="container">
+        <div class="section-header">
+          <h2>Featured <span>Vegetables</span></h2>
+          <p>Handpicked fresh produce at the best wholesale prices</p>
+        </div>
+        <div class="products-grid" id="featuredGrid"></div>
+        <div class="text-center" style="margin-top:2rem">
+          <button class="btn btn-primary btn-lg" onclick="showPage('products')">View All Products <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Choose Us -->
+    <section class="section features-section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Why Choose <span>Anna's Farm</span>?</h2>
+        </div>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🌱</div>
+            <h3>Farm Fresh</h3>
+            <p>Direct from farm to your shop. Fresh vegetables harvested daily.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">💰</div>
+            <h3>Best Prices</h3>
+            <p>Wholesale prices with bulk discounts for regular vendors.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🚚</div>
+            <h3>Fast Delivery</h3>
+            <p>Same-day and next-day delivery to your doorstep.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📱</div>
+            <h3>Easy Ordering</h3>
+            <p>Place bulk orders online anytime, anywhere.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Info -->
+    <section class="section contact-banner" id="contact-info">
+      <div class="container">
+        <div class="contact-banner-grid">
+          <div class="contact-info-item"><i class="fas fa-phone"></i><div><strong>Call Us</strong><span>+91 98765 43210</span></div></div>
+          <div class="contact-info-item"><i class="fas fa-envelope"></i><div><strong>Email</strong><span>admin@annasfarm.com</span></div></div>
+          <div class="contact-info-item"><i class="fas fa-map-marker-alt"></i><div><strong>Location</strong><span>Fresh Market Road, Vegetable Hub</span></div></div>
+          <div class="contact-info-item"><i class="fas fa-clock"></i><div><strong>Hours</strong><span>Mon-Sat: 5AM - 8PM</span></div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- PRODUCTS PAGE -->
+  <div id="page-products" class="page">
+    <div class="page-header-bg">
+      <div class="container">
+        <h1>Our <span>Fresh Vegetables</span></h1>
+        <p>Browse our complete collection of fresh wholesale vegetables</p>
+      </div>
+    </div>
+    <div class="container products-layout">
+      <aside class="sidebar">
+        <div class="filter-card">
+          <h3><i class="fas fa-filter"></i> Filter Products</h3>
+          <div class="filter-group">
+            <label>Search</label>
+            <div class="search-input-wrap">
+              <i class="fas fa-search"></i>
+              <input type="text" id="productSearch" placeholder="Search vegetables..." oninput="filterProducts()">
+            </div>
+          </div>
+          <div class="filter-group">
+            <label>Category</label>
+            <div id="categoryFilters" class="category-filters"></div>
+          </div>
+          <button class="btn btn-outline btn-block" onclick="clearFilters()">Clear Filters</button>
+        </div>
+      </aside>
+      <div class="products-main">
+        <div class="products-toolbar">
+          <span id="productCount" class="product-count">Loading...</span>
+          <select onchange="sortProducts(this.value)" class="sort-select">
+            <option value="name">Sort by Name</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+          </select>
+        </div>
+        <div class="products-grid" id="allProductsGrid"></div>
+        <div id="noProducts" class="no-products" style="display:none">
+          <i class="fas fa-search"></i>
+          <h3>No vegetables found</h3>
+          <p>Try a different search or category</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CART PAGE -->
+  <div id="page-cart" class="page">
+    <div class="page-header-bg">
+      <div class="container"><h1>Shopping <span>Cart</span></h1></div>
+    </div>
+    <div class="container cart-layout">
+      <div class="cart-items-section">
+        <div id="cartEmpty" class="cart-empty" style="display:none">
+          <i class="fas fa-shopping-cart"></i>
+          <h3>Your cart is empty</h3>
+          <p>Add vegetables to your cart to place an order</p>
+          <button class="btn btn-primary" onclick="showPage('products')">Browse Vegetables</button>
+        </div>
+        <div id="cartItemsList"></div>
+      </div>
+      <div class="cart-summary" id="cartSummary" style="display:none">
+        <div class="summary-card">
+          <h3>Order Summary</h3>
+          <div class="summary-row"><span>Subtotal</span><span id="summarySubtotal">₹0</span></div>
+          <div class="summary-row"><span>Delivery Charges</span><span id="summaryDelivery">₹0</span></div>
+          <div class="summary-row total"><span>Total</span><span id="summaryTotal">₹0</span></div>
+          <button class="btn btn-primary btn-lg btn-block" onclick="proceedToCheckout()">
+            <i class="fas fa-lock"></i> Proceed to Order
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT PAGE -->
+  <div id="page-checkout" class="page">
+    <div class="page-header-bg">
+      <div class="container"><h1>Place <span>Order</span></h1></div>
+    </div>
+    <div class="container checkout-layout">
+      <div class="checkout-form">
+        <div class="form-card">
+          <h3><i class="fas fa-map-marker-alt"></i> Delivery Details</h3>
+          <div class="form-group">
+            <label>Delivery Address *</label>
+            <textarea id="deliveryAddress" placeholder="Enter delivery address" rows="3"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Delivery Date</label>
+              <input type="date" id="deliveryDate" min="">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Special Instructions</label>
+            <textarea id="specialInstructions" placeholder="Any special requirements..." rows="2"></textarea>
+          </div>
+        </div>
+        <div class="form-card order-review">
+          <h3><i class="fas fa-list"></i> Order Review</h3>
+          <div id="checkoutItems"></div>
+        </div>
+      </div>
+      <div class="checkout-summary">
+        <div class="summary-card sticky">
+          <h3>Bill Summary</h3>
+          <div id="checkoutSummary"></div>
+          <button class="btn btn-primary btn-lg btn-block" onclick="placeOrder()" id="placeOrderBtn">
+            <i class="fas fa-check-circle"></i> Confirm Order
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER SUCCESS -->
+  <div id="page-order-success" class="page">
+    <div class="container">
+      <div class="success-card">
+        <div class="success-icon">✅</div>
+        <h2>Order Placed Successfully!</h2>
+        <p id="successOrderNumber"></p>
+        <p>Your order has been received. We'll confirm it shortly.</p>
+        <div class="success-actions">
+          <button class="btn btn-primary" onclick="showPage('orders')">View My Orders</button>
+          <button class="btn btn-outline" onclick="showPage('home')">Continue Shopping</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div id="page-dashboard" class="page">
+    <div class="page-header-bg">
+      <div class="container"><h1>My <span>Dashboard</span></h1></div>
+    </div>
+    <div class="container">
+      <div class="stats-grid" id="dashboardStats"></div>
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header"><h3>Recent Orders</h3><a onclick="showPage('orders')" class="view-all">View All</a></div>
+          <div id="recentOrdersList"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Account Summary</h3></div>
+          <div id="accountSummary"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDERS PAGE -->
+  <div id="page-orders" class="page">
+    <div class="page-header-bg">
+      <div class="container"><h1>My <span>Orders</span></h1></div>
+    </div>
+    <div class="container">
+      <div class="orders-filter">
+        <button class="filter-btn active" onclick="filterOrders(this, '')">All</button>
+        <button class="filter-btn" onclick="filterOrders(this, 'pending')">Pending</button>
+        <button class="filter-btn" onclick="filterOrders(this, 'accepted')">Accepted</button>
+        <button class="filter-btn" onclick="filterOrders(this, 'delivered')">Delivered</button>
+        <button class="filter-btn" onclick="filterOrders(this, 'cancelled')">Cancelled</button>
+      </div>
+      <div id="ordersList"></div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT PAGE -->
+  <div id="page-account" class="page">
+    <div class="page-header-bg">
+      <div class="container"><h1>My <span>Account</span></h1></div>
+    </div>
+    <div class="container account-layout">
+      <div class="card">
+        <h3>Profile Information</h3>
+        <form onsubmit="updateProfile(event)">
+          <div class="form-row">
+            <div class="form-group"><label>Full Name</label><input type="text" id="profileName" required></div>
+            <div class="form-group"><label>Shop Name</label><input type="text" id="profileShop" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Mobile</label><input type="text" id="profileMobile" disabled></div>
+            <div class="form-group"><label>Email</label><input type="email" id="profileEmail"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Address</label><input type="text" id="profileAddress"></div>
+            <div class="form-group"><label>City</label><input type="text" id="profileCity"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>New Password (leave blank to keep current)</label><input type="password" id="profilePassword" placeholder="New password..."></div>
+          </div>
+          <button type="submit" class="btn btn-primary">Update Profile</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN PAGE -->
+  <div id="page-login" class="page">
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="auth-logo">🌿</div>
+          <h2>Welcome Back</h2>
+          <p>Login to your vendor account</p>
+        </div>
+        <form onsubmit="login(event)">
+          <div class="form-group">
+            <label><i class="fas fa-phone"></i> Mobile Number</label>
+            <input type="tel" id="loginMobile" placeholder="Enter your mobile number" required>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-lock"></i> Password</label>
+            <div class="password-wrap">
+              <input type="password" id="loginPassword" placeholder="Enter your password" required>
+              <i class="fas fa-eye toggle-pwd" onclick="togglePwd('loginPassword', this)"></i>
+            </div>
+          </div>
+          <div id="loginError" class="error-msg" style="display:none"></div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="loginBtn">
+            <i class="fas fa-sign-in-alt"></i> Login
+          </button>
+        </form>
+        <p class="auth-switch">Don't have an account? <a onclick="showPage('register')">Register here</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- REGISTER PAGE -->
+  <div id="page-register" class="page">
+    <div class="auth-container">
+      <div class="auth-card register-card">
+        <div class="auth-header">
+          <div class="auth-logo">🌿</div>
+          <h2>Vendor Registration</h2>
+          <p>Create your wholesale account</p>
+        </div>
+        <form onsubmit="register(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label><i class="fas fa-user"></i> Full Name *</label>
+              <input type="text" id="regName" placeholder="Your full name" required>
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-store"></i> Shop Name *</label>
+              <input type="text" id="regShop" placeholder="Your shop/business name" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label><i class="fas fa-phone"></i> Mobile Number *</label>
+              <input type="tel" id="regMobile" placeholder="10-digit mobile number" required>
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-envelope"></i> Email (Optional)</label>
+              <input type="email" id="regEmail" placeholder="your@email.com">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label><i class="fas fa-map-marker-alt"></i> Address</label>
+              <input type="text" id="regAddress" placeholder="Shop address">
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-city"></i> City</label>
+              <input type="text" id="regCity" placeholder="City">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label><i class="fas fa-lock"></i> Password *</label>
+              <div class="password-wrap">
+                <input type="password" id="regPassword" placeholder="Min 6 characters" required>
+                <i class="fas fa-eye toggle-pwd" onclick="togglePwd('regPassword', this)"></i>
+              </div>
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-lock"></i> Confirm Password *</label>
+              <div class="password-wrap">
+                <input type="password" id="regConfirmPassword" placeholder="Confirm password" required>
+              </div>
+            </div>
+          </div>
+          <div id="regError" class="error-msg" style="display:none"></div>
+          <div id="regSuccess" class="success-msg" style="display:none"></div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="regBtn">
+            <i class="fas fa-user-plus"></i> Register
+          </button>
+        </form>
+        <p class="auth-switch">Already have an account? <a onclick="showPage('login')">Login here</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT PAGE -->
+  <div id="page-contact" class="page">
+    <div class="page-header-bg">
+      <div class="container"><h1>Contact <span>Us</span></h1></div>
+    </div>
+    <div class="container contact-layout">
+      <div class="contact-info-card">
+        <h2>Get In Touch</h2>
+        <p>Have questions about wholesale ordering? Contact us anytime.</p>
+        <div class="contact-items">
+          <div class="contact-item"><i class="fas fa-phone"></i><div><strong>Phone</strong><span>+91 98765 43210</span></div></div>
+          <div class="contact-item"><i class="fas fa-envelope"></i><div><strong>Email</strong><span>admin@annasfarm.com</span></div></div>
+          <div class="contact-item"><i class="fas fa-map-marker-alt"></i><div><strong>Address</strong><span>Anna's Farm, Fresh Market Road, Vegetable Hub, India - 400001</span></div></div>
+          <div class="contact-item"><i class="fas fa-clock"></i><div><strong>Business Hours</strong><span>Monday - Saturday: 5:00 AM - 8:00 PM</span></div></div>
+          <div class="contact-item"><i class="fab fa-whatsapp"></i><div><strong>WhatsApp</strong><span>+91 98765 43210</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Product Modal -->
+<div id="productModal" class="modal">
+  <div class="modal-overlay" onclick="closeModal('productModal')"></div>
+  <div class="modal-content product-modal">
+    <button class="modal-close" onclick="closeModal('productModal')"><i class="fas fa-times"></i></button>
+    <div id="productModalContent"></div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast"></div>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">🌿 Anna's Farm</div>
+        <p>Your trusted wholesale vegetable supplier. Fresh from farm to your shop every day.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a onclick="showPage('home')">Home</a></li>
+          <li><a onclick="showPage('products')">Products</a></li>
+
+          <li><a onclick="showPage('contact')">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Categories</h4>
+        <ul id="footerCategories"></ul>
+      </div>
+      <div class="footer-contact">
+        <h4>Contact</h4>
+        <p><i class="fas fa-phone"></i> +91 98765 43210</p>
+        <p><i class="fas fa-envelope"></i> admin@annasfarm.com</p>
+        <p><i class="fas fa-map-marker-alt"></i> Fresh Market Road, India</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 Anna's Farm. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="/vendor/app.js?v=8"></script>
+</body>
+</html>
